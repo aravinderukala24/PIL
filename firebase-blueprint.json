@@ -1,0 +1,199 @@
+{
+  "entities": {
+    "Diary": {
+      "title": "Diary",
+      "description": "A digital journal book owned by a user, with cover style, paper style, and optional lock metadata.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title of the diary book."
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "Optional subtitle or description on the cover."
+        },
+        "coverStyle": {
+          "type": "string",
+          "enum": [
+            "CLASSIC_MAHOGANY",
+            "SAGE_LINEN",
+            "MIDNIGHT_VELVET",
+            "TERRACOTTA_SUEDE",
+            "IVORY_PARCHMENT"
+          ],
+          "description": "Visual cover material theme."
+        },
+        "paperStyle": {
+          "type": "string",
+          "enum": [
+            "CREAM_RULED",
+            "WARM_BLANK",
+            "VINTAGE_GRID",
+            "DOTTED_IVORY"
+          ],
+          "description": "Page texture and ruling style."
+        },
+        "hasPinLock": {
+          "type": "boolean",
+          "description": "Whether this diary has a separate PIN lock."
+        },
+        "pinHash": {
+          "type": "string",
+          "description": "SHA-256 salted hash of the per-diary PIN if locked, or empty string."
+        },
+        "sortOrder": {
+          "type": "integer",
+          "description": "Display ordering index on the bookshelf."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "subtitle",
+        "coverStyle",
+        "paperStyle",
+        "hasPinLock",
+        "pinHash",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DiaryEntry": {
+      "title": "DiaryEntry",
+      "description": "A single date-keyed daily page inside a diary, supporting text, mood, time capsule, doodles, stickers, and metadata.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "diaryId": {
+          "type": "string",
+          "description": "Identifier of the parent Diary document."
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "ISO local date YYYY-MM-DD."
+        },
+        "title": {
+          "type": "string",
+          "description": "Optional page heading."
+        },
+        "bodyText": {
+          "type": "string",
+          "description": "Journal entry text (or encrypted backup payload)."
+        },
+        "moodEmoji": {
+          "type": "string",
+          "description": "Daily mood emoji."
+        },
+        "moodLabel": {
+          "type": "string",
+          "description": "Daily mood label."
+        },
+        "fontStyle": {
+          "type": "string",
+          "enum": ["SERIF", "HANDWRITING", "SANS"],
+          "description": "Preferred typography style for the page."
+        },
+        "fontSizeSp": {
+          "type": "integer",
+          "description": "Preferred font size in sp."
+        },
+        "bookmarked": {
+          "type": "boolean",
+          "description": "Whether the page is bookmarked."
+        },
+        "capsuleLocked": {
+          "type": "boolean",
+          "description": "Whether the page is sealed as a future Time Capsule."
+        },
+        "capsuleUnlockDate": {
+          "type": "string",
+          "description": "Optional YYYY-MM-DD unlock date for Time Capsule."
+        },
+        "doodleJson": {
+          "type": "string",
+          "description": "Optional serialized freehand doodle vector strokes."
+        },
+        "stickersJson": {
+          "type": "string",
+          "description": "Optional serialized placed sticker positions."
+        },
+        "ambientTrack": {
+          "type": "string",
+          "description": "Optional ambient soundscape identifier."
+        },
+        "aiSummary": {
+          "type": "string",
+          "description": "Optional AI-generated reflection summary."
+        },
+        "photoCount": {
+          "type": "integer",
+          "description": "Number of photos attached locally to this page."
+        },
+        "voiceNoteCount": {
+          "type": "integer",
+          "description": "Number of voice notes recorded locally on this page."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "diaryId",
+        "dateKey",
+        "title",
+        "bodyText",
+        "moodEmoji",
+        "moodLabel",
+        "fontStyle",
+        "fontSizeSp",
+        "bookmarked",
+        "capsuleLocked",
+        "photoCount",
+        "voiceNoteCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/diaries/{diaryId}": {
+      "schema": {
+        "$ref": "#/entities/Diary"
+      },
+      "description": "User-scoped collection of digital diary books for cloud backup and sync."
+    },
+    "/users/{userId}/entries/{entryId}": {
+      "schema": {
+        "$ref": "#/entities/DiaryEntry"
+      },
+      "description": "User-scoped collection of daily diary pages linked to parent diaries via diaryId."
+    }
+  }
+}
